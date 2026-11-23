@@ -44,6 +44,11 @@ const groups: Group[] = [
       { measure: "기술 노출 최소화", detail: "X-Powered-By 헤더 제거", where: "next.config.ts" },
       { measure: "에러 정보 숨김", detail: "사용자에게는 일반 문구만, 상세 내용은 서버 로그로", where: "app/error.tsx" },
       { measure: "시크릿 분리", detail: "DB 주소·서명 키는 환경변수로만 관리, Git에 올리지 않음", where: ".env.local · Vercel" },
+      {
+        measure: "의존성 취약점 점검",
+        detail: "npm audit으로 확인한 Next.js·Mongoose 취약점을 패치 버전으로 업데이트 (취약점 0건)",
+        where: "package.json",
+      },
     ],
   },
   {
