@@ -6,9 +6,10 @@ import { SubmitButton } from "@/components/SubmitButton";
 export const metadata: Metadata = { title: "회원가입" };
 
 const messages: Record<string, string> = {
-  empty: "이름, 이메일, 비밀번호를 모두 입력해주세요.",
-  short: "비밀번호는 8자 이상이어야 합니다.",
+  invalid: "이름과 올바른 형식의 이메일을 입력해주세요.",
+  password: "비밀번호는 8자 이상 72자 이하로 입력해주세요.",
   exists: "가입할 수 없는 이메일입니다. 다른 이메일을 사용하거나 로그인해주세요.",
+  rate: "가입 요청이 너무 많습니다. 잠시 후 다시 시도해주세요.",
 };
 
 export default async function RegisterPage({ searchParams }: PageProps<"/register">) {
@@ -33,8 +34,8 @@ export default async function RegisterPage({ searchParams }: PageProps<"/registe
           <input id="email" name="email" type="email" required autoComplete="email" className="field" />
         </div>
         <div>
-          <label htmlFor="password" className="label">비밀번호 (8자 이상)</label>
-          <input id="password" name="password" type="password" required minLength={8} autoComplete="new-password" className="field" />
+          <label htmlFor="password" className="label">비밀번호 (8~72자)</label>
+          <input id="password" name="password" type="password" required minLength={8} maxLength={72} autoComplete="new-password" className="field" />
         </div>
         <SubmitButton label="가입하고 로그인" pendingLabel="가입 중..." />
       </form>

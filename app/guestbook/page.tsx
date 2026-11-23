@@ -8,8 +8,8 @@ import { SubmitButton } from "@/components/SubmitButton";
 
 export const metadata: Metadata = { title: "Guestbook" };
 
-export default async function GuestbookPage() {
-  const [session, entries] = await Promise.all([auth(), getEntries()]);
+export default async function GuestbookPage({ searchParams }: PageProps<"/guestbook">) {
+  const [session, entries, { error }] = await Promise.all([auth(), getEntries(), searchParams]);
   const admin = isAdmin(session);
 
   return (
@@ -18,6 +18,12 @@ export default async function GuestbookPage() {
         <h1 className="text-3xl font-bold">Guestbook</h1>
         <p className="mt-1 text-muted">방문 인사를 남겨주세요. 글쓰기는 로그인 후 가능합니다.</p>
       </div>
+
+      {error === "rate" && (
+        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">
+          글을 너무 자주 작성했습니다. 1분 후 다시 시도해주세요.
+        </p>
+      )}
 
       {session?.user ? (
         <form action={createEntryAction} className="flex flex-col gap-3 rounded-lg border border-line bg-card p-5">

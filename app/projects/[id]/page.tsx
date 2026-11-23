@@ -1,12 +1,16 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { clientIp, hashIdentifier } from "@/lib/request-security";
 import { viewProject } from "@/lib/projects";
 import { ProjectLinks } from "@/components/ProjectLinks";
 import { CategoryBadge } from "@/components/CategoryBadge";
 
 export default async function ProjectDetailPage({ params }: PageProps<"/projects/[id]">) {
   const { id } = await params; // Next.js 16: params는 Promise
-  const project = await viewProject(id);
+  const h = await headers();
+  const visitorKey = hashIdentifier(`${clientIp(h)}|${h.get("user-agent") ?? ""}`);
+  const project = await viewProject(id, visitorKey);
   if (!project) notFound();
 
   return (

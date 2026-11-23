@@ -1,5 +1,6 @@
 import { connectDB } from "@/lib/mongodb";
 import { ProjectModel } from "@/models/Project";
+import { ProjectViewModel } from "@/models/ProjectView";
 import { seedProjects } from "@/lib/seed-data";
 
 export const PROJECT_CATEGORIES = {
@@ -91,18 +92,31 @@ export async function getProject(id: string): Promise<Project | undefined> {
   }
 }
 
-// 상세 페이지 조회 시 조회수 +1 후 최신 문서를 반환
-export async function viewProject(id: string): Promise<Project | undefined> {
+const VIEW_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+// 상세 페이지 조회 — 같은 방문자(visitorKey)는 24시간에 한 번만 조회수 +1 (새로고침 조작 방지)
+export async function viewProject(id: string, visitorKey: string): Promise<Project | undefined> {
   await connectDB();
   try {
-    const doc = await ProjectModel.findByIdAndUpdate(
-      id,
-      { $inc: { views: 1 } },
-      { returnDocument: "after" }
-    ).lean();
+    if (!(await ProjectModel.exists({ _id: id }))) return undefined;
+
+    let firstView = true;
+    try {
+      await ProjectViewModel.create({
+        _id: `${id}:${visitorKey}`,
+        expiresAt: new Date(Date.now() + VIEW_WINDOW_MS),
+      });
+    } catch (err) {
+      if ((err as { code?: number }).code !== 11000) throw err;
+      firstView = false; // 이미 기록이 있음 = 24시간 안에 본 방문자
+    }
+
+    const doc = firstView
+      ? await ProjectModel.findByIdAndUpdate(id, { $inc: { views: 1 } }, { returnDocument: "after" }).lean()
+      : await ProjectModel.findById(id).lean();
     return doc ? toProject(doc as unknown as ProjectDocLike) : undefined;
   } catch {
-    return undefined;
+    return undefined; // ObjectId 형식이 아니면 '찾을 수 없음'으로 처리
   }
 }
 

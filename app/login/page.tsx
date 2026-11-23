@@ -13,7 +13,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <h1 className="text-2xl font-bold">로그인</h1>
       {error && (
         <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">
-          이메일 또는 비밀번호가 올바르지 않습니다.
+          {error === "rate"
+            ? "로그인 시도가 너무 많습니다. 1분 후 다시 시도해주세요."
+            : "이메일 또는 비밀번호가 올바르지 않습니다."}
         </p>
       )}
       <form action={loginAction} className="flex flex-col gap-4">

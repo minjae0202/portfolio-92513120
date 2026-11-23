@@ -7,6 +7,7 @@ const nav = [
   { href: "/about", label: "About" },
   { href: "/projects", label: "Projects" },
   { href: "/guestbook", label: "Guestbook" },
+  { href: "/security", label: "Security" },
 ];
 
 export async function SiteHeader() {
