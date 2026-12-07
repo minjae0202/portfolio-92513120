@@ -12,6 +12,7 @@ export const RATE_LIMITS = {
     { limit: 10, windowSec: 60 * 60 * 24 }, // IP당 하루 10회
   ],
   guestbook: [{ limit: 5, windowSec: 60 }], // 사용자당 분당 5회
+  password: [{ limit: 5, windowSec: 600 }], // 사용자당 10분에 5회 (현재 비밀번호 대입 방지)
 } satisfies Record<string, Rule[]>;
 
 async function hit(key: string, rule: Rule): Promise<boolean> {

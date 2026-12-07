@@ -37,6 +37,12 @@ export const loginSchema = z.object({ email, password: z.string().min(1).max(72)
 
 export const registerSchema = z.object({ name: requiredText(50), email, password });
 
+// 새 비밀번호는 확인 입력과 같아야 하고, 현재 비밀번호와 달라야 함
+export const passwordChangeSchema = z
+  .object({ current: z.string().min(1).max(72), next: password, confirm: z.string().max(72) })
+  .refine((v) => v.next === v.confirm, { path: ["confirm"], message: "mismatch" })
+  .refine((v) => v.next !== v.current, { path: ["next"], message: "same" });
+
 export const guestbookSchema = z.object({ message: requiredText(500) });
 
 export const projectSchema = z.object({

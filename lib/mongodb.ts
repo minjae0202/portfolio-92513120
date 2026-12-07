@@ -2,6 +2,10 @@ import mongoose from "mongoose";
 
 const MONGODB_URI = process.env.MONGODB_URI;
 
+// OWASP A05 — NoSQL 인젝션 방어: 쿼리 조건에 사용자 입력으로 들어온 {"$ne": ""} 같은 연산자 객체를
+// 값 그대로 비교({$eq: ...})하도록 바꿈. 서버가 직접 쓰는 연산자는 mongoose.trusted()로 표시
+mongoose.set("sanitizeFilter", true);
+
 // hot-reload / 서버리스 환경에서 연결이 쌓이지 않도록 globalThis에 캐싱 (6주차 패턴)
 type MongooseCache = {
   conn: typeof mongoose | null;

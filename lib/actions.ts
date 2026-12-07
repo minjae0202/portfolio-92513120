@@ -4,18 +4,20 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { AuthError, CredentialsSignin } from "next-auth";
-import { auth, signIn, signOut } from "@/auth";
-import { createUser } from "@/lib/users";
+import { auth, forgetSessionCheck, signIn, signOut } from "@/auth";
+import { changePassword, createUser } from "@/lib/users";
 import { createEntry, deleteEntry } from "@/lib/guestbook";
 import { createProject, deleteProject, updateProject } from "@/lib/projects";
 import { updateProfile } from "@/lib/profile";
 import { isAdmin, requireAdmin } from "@/lib/authz";
 import { rateLimit } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/request-security";
+import { logSecurityEvent, maskEmail } from "@/lib/security-log";
 import {
   formObject,
   guestbookSchema,
   objectId,
+  passwordChangeSchema,
   profileSchema,
   projectSchema,
   registerSchema,
@@ -23,8 +25,15 @@ import {
 
 /* ───────── 인증 (7주차) ───────── */
 
+async function ip() {
+  return clientIp(await headers());
+}
+
 export async function registerAction(formData: FormData) {
-  if (!(await rateLimit("register", clientIp(await headers())))) redirect("/register?error=rate");
+  if (!(await rateLimit("register", await ip()))) {
+    await logSecurityEvent({ type: "rate_limited", ip: await ip(), detail: "register" });
+    redirect("/register?error=rate");
+  }
 
   const parsed = registerSchema.safeParse(formObject(formData));
   if (!parsed.success) {
@@ -38,6 +47,7 @@ export async function registerAction(formData: FormData) {
   } catch {
     redirect("/register?error=exists");
   }
+  await logSecurityEvent({ type: "register", ip: await ip(), user: maskEmail(email) });
   await signIn("credentials", { email, password, redirectTo: "/" });
 }
 
@@ -59,6 +69,36 @@ export async function logoutAction() {
   await signOut({ redirectTo: "/" });
 }
 
+// OWASP A07 — 비밀번호 변경: 현재 비밀번호 재확인 + 변경 후 모든 기존 세션 무효화
+export async function changePasswordAction(formData: FormData) {
+  const session = await auth();
+  if (!session?.user?.id) redirect("/login");
+  const userId = session.user.id;
+  const who = maskEmail(session.user.email);
+
+  if (!(await rateLimit("password", userId))) {
+    await logSecurityEvent({ type: "rate_limited", ip: await ip(), user: who, detail: "password change" });
+    redirect("/account?error=rate");
+  }
+
+  const parsed = passwordChangeSchema.safeParse(formObject(formData));
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    const code = issue?.message === "mismatch" ? "mismatch" : issue?.message === "same" ? "same" : "password";
+    redirect(`/account?error=${code}`);
+  }
+
+  const result = await changePassword(userId, parsed.data.current, parsed.data.next);
+  if (result !== "ok") {
+    await logSecurityEvent({ type: "password_change_failed", ip: await ip(), user: who, detail: "wrong current password" });
+    redirect("/account?error=current");
+  }
+
+  await logSecurityEvent({ type: "password_changed", ip: await ip(), user: who });
+  forgetSessionCheck(userId);
+  await signOut({ redirectTo: "/login?changed=1" }); // 현재 세션도 끊고 새 비밀번호로 다시 로그인
+}
+
 /* ───────── 방명록 ───────── */
 
 export async function createEntryAction(formData: FormData) {
@@ -67,7 +107,10 @@ export async function createEntryAction(formData: FormData) {
 
   const parsed = guestbookSchema.safeParse(formObject(formData));
   if (!parsed.success) redirect("/guestbook");
-  if (!(await rateLimit("guestbook", session.user.id))) redirect("/guestbook?error=rate");
+  if (!(await rateLimit("guestbook", session.user.id))) {
+    await logSecurityEvent({ type: "rate_limited", ip: await ip(), user: maskEmail(session.user.email), detail: "guestbook" });
+    redirect("/guestbook?error=rate");
+  }
 
   await createEntry({
     userId: session.user.id,
@@ -101,6 +144,10 @@ function parseId(formData: FormData): string {
   return id.data;
 }
 
+async function logAdmin(session: { user?: { email?: string | null } }, detail: string) {
+  await logSecurityEvent({ type: "admin_action", ip: await ip(), user: maskEmail(session.user?.email), detail });
+}
+
 function revalidateProjects() {
   revalidatePath("/");
   revalidatePath("/projects");
@@ -108,34 +155,39 @@ function revalidateProjects() {
 }
 
 export async function createProjectAction(formData: FormData) {
-  await requireAdmin();
+  const session = await requireAdmin();
   const project = await createProject(parseProject(formData));
+  await logAdmin(session, `project created: ${project.title}`);
   revalidateProjects();
   redirect(`/projects/${project.id}`);
 }
 
 export async function updateProjectAction(formData: FormData) {
-  await requireAdmin();
+  const session = await requireAdmin();
   const id = parseId(formData);
   await updateProject(id, parseProject(formData));
+  await logAdmin(session, `project updated: ${id}`);
   revalidateProjects();
   revalidatePath(`/projects/${id}`);
   redirect("/admin");
 }
 
 export async function deleteProjectAction(formData: FormData) {
-  await requireAdmin();
-  await deleteProject(parseId(formData));
+  const session = await requireAdmin();
+  const id = parseId(formData);
+  await deleteProject(id);
+  await logAdmin(session, `project deleted: ${id}`);
   revalidateProjects();
 }
 
 export async function updateProfileAction(formData: FormData) {
-  await requireAdmin();
+  const session = await requireAdmin();
 
   const parsed = profileSchema.safeParse(formObject(formData));
   if (!parsed.success) throw new Error("입력값을 확인해주세요. (이름 필수, 이메일·GitHub 주소 형식)");
 
   await updateProfile(parsed.data);
+  await logAdmin(session, "profile updated");
   revalidatePath("/", "layout");
   redirect("/admin");
 }

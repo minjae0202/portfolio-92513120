@@ -1,0 +1,45 @@
+# OWASP A03·A08 — push/PR마다 공급망·무결성 점검
+name: security-checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 0 * * 1" # 매주 월요일 09:00 KST — 새로 공개된 취약점 확인
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # npm ci: package-lock.json과 정확히 일치하는 버전·무결성 해시로만 설치 (A08)
+      - run: npm ci
+      # 서명 검증: 레지스트리 서명이 맞지 않는 패키지가 있으면 실패 (A08)
+      - run: npm audit signatures
+      # 운영 의존성에 moderate 이상 취약점이 있으면 실패 (A03)
+      - run: npm audit --omit=dev --audit-level=moderate
+      # PageProps 같은 라우트 타입을 생성한 뒤 타입 검사
+      - run: npx next typegen
+      - run: npx tsc --noEmit
+      - run: npm run lint
+
+  codeql:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v3

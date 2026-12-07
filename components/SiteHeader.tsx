@@ -39,7 +39,10 @@ export async function SiteHeader() {
         <div className="flex shrink-0 items-center gap-2 text-sm">
           {session?.user ? (
             <>
-              <span className="hidden text-muted sm:inline">{session.user.name}님</span>
+              <Link href="/account" className="whitespace-nowrap text-muted hover:text-accent">
+                <span className="sm:hidden">계정</span>
+                <span className="hidden sm:inline">{session.user.name}님</span>
+              </Link>
               <form action={logoutAction}>
                 <button className="whitespace-nowrap rounded-md border border-line px-2.5 py-1.5 hover:border-accent hover:text-accent sm:px-3">
                   로그아웃

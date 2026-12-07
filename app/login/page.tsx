@@ -6,11 +6,14 @@ import { SubmitButton } from "@/components/SubmitButton";
 export const metadata: Metadata = { title: "로그인" };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  const { error } = await searchParams; // Next.js 16: searchParams도 Promise
+  const { error, changed } = await searchParams; // Next.js 16: searchParams도 Promise
 
   return (
     <div className="mx-auto flex max-w-sm flex-col gap-6">
       <h1 className="text-2xl font-bold">로그인</h1>
+      {changed && !error && (
+        <p className="rounded-lg bg-subtle px-3 py-2 text-sm">비밀번호가 변경되었습니다. 새 비밀번호로 다시 로그인해주세요.</p>
+      )}
       {error && (
         <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">
           {error === "rate"

@@ -1,0 +1,15 @@
+# OWASP A03 — 소프트웨어 공급망: 의존성 업데이트·보안 패치를 매주 자동으로 PR로 받음
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

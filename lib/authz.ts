@@ -1,6 +1,9 @@
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Session } from "next-auth";
 import { auth } from "@/auth";
+import { clientIp } from "@/lib/request-security";
+import { logSecurityEvent, maskEmail } from "@/lib/security-log";
 
 // 인가(Authorization): 포트폴리오 주인(ADMIN_EMAIL)만 관리자 기능 사용
 export function isAdmin(session: Session | null): boolean {
@@ -13,6 +16,14 @@ export function isAdmin(session: Session | null): boolean {
 export async function requireAdmin(): Promise<Session> {
   const session = await auth();
   if (!session?.user) redirect("/login");
-  if (!isAdmin(session)) redirect("/");
+  if (!isAdmin(session)) {
+    await logSecurityEvent({
+      type: "access_denied",
+      ip: clientIp(await headers()),
+      user: maskEmail(session.user.email),
+      detail: "admin area",
+    });
+    redirect("/");
+  }
   return session;
 }
