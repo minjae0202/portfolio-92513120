@@ -6,6 +6,7 @@ import { seedProjects } from "@/lib/seed-data";
 export const PROJECT_CATEGORIES = {
   course: "강의 실습",
   whitehat: "화이트햇 스쿨",
+  team: "팀 프로젝트",
   personal: "개인",
 } as const;
 
@@ -23,6 +24,7 @@ export type Project = {
   period: string;
   techStack: string[];
   highlights: string[];
+  images: string[];
   repoUrl: string;
   deployUrl: string;
   category: ProjectCategory;
@@ -50,6 +52,7 @@ function toProject(doc: ProjectDocLike): Project {
     period: doc.period ?? "",
     techStack: doc.techStack ?? [],
     highlights: doc.highlights ?? [],
+    images: doc.images ?? [],
     repoUrl: doc.repoUrl ?? "",
     deployUrl: doc.deployUrl ?? "",
     category: isProjectCategory(doc.category)

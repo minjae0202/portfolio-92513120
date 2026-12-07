@@ -47,6 +47,18 @@ export default async function ProjectDetailPage({ params }: PageProps<"/projects
         </dl>
       )}
 
+      {project.images.length > 0 && (
+        <section className="grid gap-4">
+          {project.images.map((src) => (
+            <figure key={src} className="overflow-hidden rounded-lg border border-line bg-card">
+              {/* CSP가 style 속성을 막으므로 next/image 대신 일반 img (이미지는 미리 WebP로 최적화) */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt={`${project.title} 화면`} width={1280} height={800} loading="lazy" className="h-auto w-full" />
+            </figure>
+          ))}
+        </section>
+      )}
+
       {project.description && (
         <section className="flex flex-col gap-4 leading-relaxed">
           {project.description.split(/\r?\n\s*\r?\n/).map((para, i) => (

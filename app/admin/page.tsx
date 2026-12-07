@@ -15,6 +15,9 @@ export default async function AdminPage() {
     <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="flex-1 text-3xl font-bold">관리자</h1>
+        <Link href="/admin/course" className="rounded-lg border border-line px-4 py-2 text-sm hover:bg-subtle">
+          강의 기록
+        </Link>
         <Link href="/admin/security" className="rounded-lg border border-line px-4 py-2 text-sm hover:bg-subtle">
           보안 이벤트
         </Link>

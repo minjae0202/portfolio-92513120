@@ -91,7 +91,12 @@ export default async function HomePage() {
                     </>
                   )}
                 </dl>
-                <ProjectLinks repoUrl={p.repoUrl} deployUrl={p.deployUrl} size="md" />
+                <div className="flex flex-wrap items-center gap-3">
+                  <ProjectLinks repoUrl={p.repoUrl} deployUrl={p.deployUrl} size="md" />
+                  <Link href="/course" className="text-sm text-accent hover:underline">
+                    주차별 실습 기록 →
+                  </Link>
+                </div>
               </div>
             </article>
           ))}

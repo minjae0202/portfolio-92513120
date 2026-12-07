@@ -47,6 +47,30 @@ export const whitehatProject = {
   order: 2,
 };
 
+// SecureCommerce — 팀 프로젝트 (역할은 주제 구체화 회의록의 역할표 기준)
+export const teamProject = {
+  _id: "0000000000000000000000a4",
+  title: "SecureCommerce — 쇼핑몰 팀 프로젝트",
+  summary: "장바구니·쿠폰·주문·모의 결제를 갖춘 Next.js + MongoDB 쇼핑몰 (팀장 · 백엔드)",
+  description:
+    "데스크·리빙·문구 상품을 둘러보고 장바구니, 쿠폰, 주문을 이용하는 팀 프로젝트입니다. 결제와 배송은 시뮬레이션이며, 마라톤 팝업 현장 운영(대기표·입장 관리) 기능도 함께 만들었습니다.\n\n팀장으로서 백엔드 총괄을 맡았고, 회의록 역할표 기준으로 주문·결제 상태 머신, 금액 검증, 트랜잭션 처리를 담당했습니다.",
+  period: "2026.10 ~ 진행 중",
+  techStack: ["Next.js", "MongoDB", "Mongoose", "Auth.js", "Transactions"],
+  highlights: [
+    "주문 상태 흐름: 결제 대기 → 결제 완료 → 배송 중 → 배송 완료, 취소 경로 포함",
+    "주문 취소 시 재고·쿠폰을 MongoDB 트랜잭션으로 함께 복구",
+    "결제 금액은 클라이언트 값이 아니라 DB 상품 가격으로 서버에서 계산",
+    "주문 조회·결제·취소 쿼리에 주문 소유자 조건 포함 (IDOR 방지)",
+    "동시 주문 100건 경쟁 조건 테스트로 재고 초과 판매 방지 확인",
+  ],
+  images: ["/screenshots/securecommerce.webp"],
+  repoUrl: "https://github.com/kwondo0/IMPLEMENTATION",
+  deployUrl: "https://implementation-lilac.vercel.app",
+  category: "team",
+  featured: true,
+  order: 2,
+};
+
 // _id를 고정해 두면 동시에 여러 요청이 시드해도 중복 문서가 생기지 않음
 export const seedProfile = {
   _id: "000000000000000000000001",
@@ -94,6 +118,7 @@ export const seedProjects = [
       "6주차 · MongoDB Atlas 연동, 연결 캐싱, Mongoose 스키마, error.tsx",
       "7주차 · Auth.js + bcrypt 회원가입/로그인/로그아웃",
     ],
+    images: ["/screenshots/course-notice-board.webp"],
     repoUrl: "https://github.com/minjae0202/wss-2026-2",
     deployUrl: "https://wss-2026-2.vercel.app/",
     category: "course",
@@ -116,6 +141,7 @@ export const seedProjects = [
       "로그인 사용자 방명록, 본인 글만 삭제 가능",
       "공개 JSON API: /api/projects (Route Handler)",
     ],
+    images: ["/screenshots/portfolio-security.webp"],
     repoUrl: "", // TODO: 이 포트폴리오 저장소를 GitHub에 올린 뒤 /admin에서 입력
     deployUrl: "", // TODO: Vercel 배포 후 /admin에서 입력
     category: "personal",
@@ -123,4 +149,5 @@ export const seedProjects = [
     order: 3,
   },
   whitehatProject,
+  teamProject,
 ];

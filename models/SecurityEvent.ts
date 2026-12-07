@@ -9,6 +9,7 @@ export const SECURITY_EVENT_TYPES = [
   "register",
   "password_changed",
   "password_change_failed",
+  "account_deleted",
   "access_denied",
   "admin_action",
 ] as const;

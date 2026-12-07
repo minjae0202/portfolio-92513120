@@ -53,6 +53,10 @@ export function ProjectForm({ action, project, submitLabel }: Props) {
         <label htmlFor="highlights" className="label">주요 내용 (한 줄에 하나)</label>
         <textarea id="highlights" name="highlights" rows={5} defaultValue={project?.highlights.join("\n")} className="field" />
       </div>
+      <div>
+        <label htmlFor="images" className="label">스크린샷 경로 (한 줄에 하나, public/screenshots 안의 파일)</label>
+        <textarea id="images" name="images" rows={2} placeholder="/screenshots/my-project.webp" defaultValue={project?.images.join("\n")} className="field font-mono" />
+      </div>
       <div className="flex flex-wrap items-center gap-6 text-sm">
         <label className="flex items-center gap-2">
           분류

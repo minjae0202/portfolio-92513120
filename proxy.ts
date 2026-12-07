@@ -6,10 +6,13 @@ export function proxy(request: NextRequest) {
   const isDev = process.env.NODE_ENV === "development";
   const isHttps = request.nextUrl.protocol === "https:";
 
+  // React 스트리밍이 숨김 컨테이너에 넣는 style="display:none" 한 가지만 해시로 허용 (그 외 style 속성은 계속 차단)
+  const streamingHiddenStyle = "'unsafe-hashes' 'sha256-aqNNdDLnnrDOnTNdkJpYlAxKVJtLt9CtFLklmInuUAE='";
+
   const csp = `
     default-src 'self';
     script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""};
-    style-src 'self' ${isDev ? "'unsafe-inline'" : `'nonce-${nonce}'`};
+    style-src 'self' ${isDev ? "'unsafe-inline'" : `'nonce-${nonce}' ${streamingHiddenStyle}`};
     img-src 'self' blob: data:;
     font-src 'self';
     connect-src 'self';

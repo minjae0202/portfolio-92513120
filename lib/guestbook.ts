@@ -33,6 +33,22 @@ export async function getEntries(limit = 50): Promise<GuestbookEntry[]> {
   return docs.map((doc) => toEntry(doc as unknown as EntryDocLike));
 }
 
+export const ENTRIES_PER_PAGE = 10;
+
+// 페이지 번호는 1 이상 정수로 보정하고, 마지막 페이지를 넘으면 마지막 페이지를 보여줌
+export async function getEntriesPage(page: number): Promise<{ entries: GuestbookEntry[]; page: number; totalPages: number; total: number }> {
+  await connectDB();
+  const total = await GuestbookEntryModel.countDocuments();
+  const totalPages = Math.max(1, Math.ceil(total / ENTRIES_PER_PAGE));
+  const current = Math.min(Math.max(1, Math.floor(page) || 1), totalPages);
+  const docs = await GuestbookEntryModel.find()
+    .sort({ createdAt: -1 })
+    .skip((current - 1) * ENTRIES_PER_PAGE)
+    .limit(ENTRIES_PER_PAGE)
+    .lean();
+  return { entries: docs.map((d) => toEntry(d as unknown as EntryDocLike)), page: current, totalPages, total };
+}
+
 export async function createEntry(input: {
   userId: string;
   authorName: string;

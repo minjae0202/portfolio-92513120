@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import { connectDB } from "@/lib/mongodb";
+import { GuestbookEntryModel } from "@/models/GuestbookEntry";
 import { User } from "@/models/User";
 
 const SALT_ROUNDS = 10;
@@ -28,5 +29,17 @@ export async function changePassword(
   user.passwordHash = await bcrypt.hash(next, SALT_ROUNDS);
   user.passwordChangedAt = new Date();
   await user.save();
+  return "ok";
+}
+
+// 회원 탈퇴: 비밀번호 재확인 후 계정과 작성한 방명록 글을 함께 삭제
+export async function deleteAccount(userId: string, password: string): Promise<"ok" | "wrong"> {
+  await connectDB();
+  const user = await User.findById(userId);
+  if (!user) return "wrong";
+  if (!(await bcrypt.compare(password, user.passwordHash))) return "wrong";
+
+  await GuestbookEntryModel.deleteMany({ userId });
+  await User.deleteOne({ _id: userId });
   return "ok";
 }

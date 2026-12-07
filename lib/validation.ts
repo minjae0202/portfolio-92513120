@@ -43,6 +43,9 @@ export const passwordChangeSchema = z
   .refine((v) => v.next === v.confirm, { path: ["confirm"], message: "mismatch" })
   .refine((v) => v.next !== v.current, { path: ["next"], message: "same" });
 
+// 탈퇴 확인: 비밀번호 + "탈퇴" 문구 직접 입력
+export const deleteAccountSchema = z.object({ password: z.string().min(1).max(72), confirmText: z.literal("탈퇴") });
+
 export const guestbookSchema = z.object({ message: requiredText(500) });
 
 export const projectSchema = z.object({
@@ -54,11 +57,22 @@ export const projectSchema = z.object({
     v.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 20).map((s) => s.slice(0, 40))
   ),
   highlights: lines(30, 300),
+  // 사이트 안의 스크린샷 경로만 허용 (외부 이미지·경로 조작 차단)
+  images: lines(6, 100).pipe(z.array(z.string().regex(/^\/screenshots\/[a-z0-9_-]+\.(png|jpe?g|webp)$/i))).catch([]),
   repoUrl: safeUrl,
   deployUrl: safeUrl,
   category: z.enum(Object.keys(PROJECT_CATEGORIES) as [keyof typeof PROJECT_CATEGORIES]).catch("personal"),
   featured: z.literal("on").optional().transform((v) => v === "on"),
   order: z.coerce.number().int().min(-1000).max(1000).catch(0),
+});
+
+export const courseLogSchema = z.object({
+  week: z.coerce.number().int().min(0).max(30),
+  title: requiredText(100),
+  date: text(30),
+  summary: text(1000),
+  topics: lines(15, 100),
+  link: safeUrl,
 });
 
 export const profileSchema = z.object({

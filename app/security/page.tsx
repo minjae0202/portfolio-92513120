@@ -25,6 +25,7 @@ const groups: Group[] = [
       { measure: "보안 헤더", detail: "X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, HSTS", where: "next.config.ts" },
       { measure: "기술 노출 최소화", detail: "X-Powered-By 헤더 제거", where: "next.config.ts" },
       { measure: "세션 쿠키 속성", detail: "HttpOnly · Secure · SameSite=Lax (스크립트로 읽을 수 없음)", where: "Auth.js" },
+      { measure: "검색 노출 제한", detail: "robots.txt로 관리자·계정·인증 경로를 수집 대상에서 제외", where: "app/robots.ts" },
     ],
   },
   {
@@ -57,6 +58,7 @@ const groups: Group[] = [
       { measure: "자동 이스케이프", detail: "React가 사용자 입력을 문자열로 출력", where: "app/guestbook" },
       { measure: "CSP (nonce)", detail: "요청마다 새 nonce, nonce 없는 스크립트·인라인 스타일은 실행 안 됨", where: "proxy.ts" },
       { measure: "링크 스킴 제한", detail: "http(s) 주소만 저장, javascript: 링크 차단", where: "lib/validation.ts" },
+      { measure: "이미지·쿠키 값 제한", detail: "스크린샷은 /screenshots/ 경로만, 테마 쿠키는 허용된 3개 값만 사용", where: "lib/validation.ts · lib/theme.ts" },
     ],
   },
   {
@@ -77,6 +79,7 @@ const groups: Group[] = [
       { measure: "실패 메시지 통일", detail: "이메일 없음 / 비밀번호 틀림을 구분하지 않음", where: "auth.ts · app/login" },
       { measure: "응답 시간 균일화", detail: "없는 이메일도 더미 해시와 bcrypt 비교를 수행", where: "auth.ts" },
       { measure: "비밀번호 변경", detail: "현재 비밀번호 재확인, 10분 5회 제한, 8~72자", where: "app/account" },
+      { measure: "회원 탈퇴", detail: "비밀번호 재확인 + '탈퇴' 입력, 계정과 방명록 글 함께 삭제", where: "app/account" },
       { measure: "기존 세션 무효화", detail: "비밀번호를 바꾸면 그 이전에 발급된 모든 세션이 로그아웃됨 (다른 기기는 30초 이내)", where: "auth.ts" },
     ],
   },

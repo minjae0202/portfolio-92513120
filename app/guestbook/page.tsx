@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { auth } from "@/auth";
-import { getEntries } from "@/lib/guestbook";
+import { getEntriesPage } from "@/lib/guestbook";
 import { isAdmin } from "@/lib/authz";
 import { createEntryAction, deleteEntryAction } from "@/lib/actions";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -9,14 +9,18 @@ import { SubmitButton } from "@/components/SubmitButton";
 export const metadata: Metadata = { title: "Guestbook" };
 
 export default async function GuestbookPage({ searchParams }: PageProps<"/guestbook">) {
-  const [session, entries, { error }] = await Promise.all([auth(), getEntries(), searchParams]);
+  const { error, page } = await searchParams;
+  const [session, { entries, page: current, totalPages, total }] = await Promise.all([
+    auth(),
+    getEntriesPage(Number(typeof page === "string" ? page : 1)),
+  ]);
   const admin = isAdmin(session);
 
   return (
     <div className="flex flex-col gap-8">
       <div>
         <h1 className="text-3xl font-bold">Guestbook</h1>
-        <p className="mt-1 text-muted">방문 인사를 남겨주세요. 글쓰기는 로그인 후 가능합니다.</p>
+        <p className="mt-1 text-muted">방문 인사를 남겨주세요. 글쓰기는 로그인 후 가능합니다. (총 {total}개)</p>
       </div>
 
       {error === "rate" && (
@@ -63,6 +67,31 @@ export default async function GuestbookPage({ searchParams }: PageProps<"/guestb
           );
         })}
       </ul>
+
+      {totalPages > 1 && (
+        <nav aria-label="방명록 페이지" className="flex flex-wrap items-center justify-center gap-1 font-mono text-sm">
+          {current > 1 && (
+            <Link href={`/guestbook?page=${current - 1}`} className="rounded-md px-3 py-1.5 text-muted hover:bg-subtle">
+              ←
+            </Link>
+          )}
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+            <Link
+              key={n}
+              href={`/guestbook?page=${n}`}
+              aria-current={n === current ? "page" : undefined}
+              className={`rounded-md px-3 py-1.5 ${n === current ? "bg-accent text-on-accent" : "text-muted hover:bg-subtle"}`}
+            >
+              {n}
+            </Link>
+          ))}
+          {current < totalPages && (
+            <Link href={`/guestbook?page=${current + 1}`} className="rounded-md px-3 py-1.5 text-muted hover:bg-subtle">
+              →
+            </Link>
+          )}
+        </nav>
+      )}
     </div>
   );
 }

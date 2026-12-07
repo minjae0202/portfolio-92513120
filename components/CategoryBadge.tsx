@@ -3,6 +3,7 @@ import { PROJECT_CATEGORIES, type ProjectCategory } from "@/lib/projects";
 const styles: Record<ProjectCategory, string> = {
   course: "border-accent/40 text-accent",
   whitehat: "border-violet-500/40 text-violet-600 dark:text-violet-300",
+  team: "border-amber-500/40 text-amber-600 dark:text-amber-300",
   personal: "",
 };
 

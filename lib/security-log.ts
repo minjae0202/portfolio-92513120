@@ -13,6 +13,7 @@ export const EVENT_LABELS: Record<SecurityEventType, string> = {
   register: "회원가입",
   password_changed: "비밀번호 변경",
   password_change_failed: "비밀번호 변경 실패",
+  account_deleted: "회원 탈퇴",
   access_denied: "권한 없는 접근",
   admin_action: "관리자 작업",
 };
